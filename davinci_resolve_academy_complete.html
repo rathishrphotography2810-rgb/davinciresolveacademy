@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAVINCI RESOLVE ACADEMY — Professional Post-Production & Color Grading Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#080A0F',
+            panel: '#171B24',
+            panelLight: '#1E2330',
+            gold: '#FFB800',
+            goldDark: '#CC9200',
+            cyanScope: '#00D4FF',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Tamil', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            serif: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-obsidian: #080A0F;
+      --bg-panel: #171B24;
+      --gold: #FFB800;
+      --cyan: #00D4FF;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      background-color: #080A0F;
+      color: #FFFFFF;
+      font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0E15; }
+    ::-webkit-scrollbar-thumb { background: #2A3142; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FFB800; }
+
+    .glass-panel {
+      background: rgba(23, 27, 36, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .glass-card-hover {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 184, 0, 0.45);
+      box-shadow: 0 20px 45px rgba(255, 184, 0, 0.12), 0 0 25px rgba(0, 212, 255, 0.08);
+    }
+
+    .cinema-gradient-text {
+      background: linear-gradient(90deg, #FFB800 0%, #FFE28A 25%, #00D4FF 55%, #FFB800 100%);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: cinemaShimmer 6s linear infinite;
+    }
+
+    @keyframes cinemaShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 250% center; }
+    }
+
+    @keyframes heroFadeUp {
+      0% { opacity: 0; transform: translateY(24px) scale(0.98); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .animate-hero {
+      animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .ambient-orb-gold {
+      background: radial-gradient(circle, rgba(255,184,0,0.22) 0%, rgba(255,184,0,0) 70%);
+    }
+    .ambient-orb-cyan {
+      background: radial-gradient(circle, rgba(0,212,255,0.18) 0%, rgba(0,212,255,0) 70%);
+    }
+
+    input[type="range"].resolve-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #252B3B;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].resolve-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFB800;
+      border: 2px solid #080A0F;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(255, 184, 0, 0.6);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].resolve-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+      background: #00D4FF;
+    }
+
+    .kbd-badge {
+      font-family: 'JetBrains Mono', monospace;
+      background: #0D1017;
+      border: 1px solid #30384D;
+      border-bottom-width: 3px;
+      color: #FFB800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .color-wheel-disc {
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        #ff3b30,
+        #ff9500,
+        #ffcc00,
+        #34c759,
+        #00c7be,
+        #007aff,
+        #5856d6,
+        #af52de,
+        #ff2d55,
+        #ff3b30
+      );
+      position: relative;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.85), 0 0 0 2px rgba(255,255,255,0.12);
+    }
+    .color-wheel-disc::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(28,32,43,0.92) 0%, rgba(28,32,43,0.35) 55%, rgba(28,32,43,0.05) 100%);
+      pointer-events: none;
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #certificate-printable, #certificate-printable * { visibility: visible !important; }
+      #certificate-printable {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-white min-h-screen flex flex-col selection:bg-gold selection:text-obsidian">
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <header class="sticky top-0 z-50 glass-panel border-b border-white/10">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold via-amber-500 to-cyanScope p-[2px] shadow-lg shadow-gold/20 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full bg-obsidian rounded-[10px] flex items-center justify-center relative overflow-hidden">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="7.5" r="3.5" stroke="#FFB800" stroke-width="2"/>
+              <circle cx="8" cy="14.5" r="3.5" stroke="#00D4FF" stroke-width="2"/>
+              <circle cx="16" cy="14.5" r="3.5" stroke="#FF4D6D" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="font-black tracking-wider text-sm sm:text-base leading-none flex items-center gap-1.5">
+            <span>DAVINCI RESOLVE</span>
+            <span class="text-gold">ACADEMY</span>
+          </div>
+          <div class="text-[10px] uppercase tracking-[0.22em] text-slate-400 mt-0.5 hidden sm:block">Hollywood Post-Production Suite</div>
+        </div>
+      </button>
+
+      <nav id="main-nav" class="hidden xl:flex items-center gap-1 bg-obsidian/70 p-1 rounded-xl border border-white/10"></nav>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="lang-toggle-btn" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-lg bg-panelLight hover:bg-white/10 border border-white/15 text-xs font-semibold flex items-center gap-1.5 transition" title="Switch Language (English / தமிழ்)">
+          <span class="text-cyanScope">🌐</span>
+          <span id="lang-label">EN / தமிழ்</span>
+        </button>
+
+        <button onclick="navigateTo('dashboard')" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-panelLight/90 border border-gold/30 hover:border-gold text-xs font-medium transition">
+          <span class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
+          <span id="nav-progress-text" class="font-mono text-gold">0%</span>
+        </button>
+
+        <button id="nav-auth-btn" onclick="openAuthModal()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-gold to-amber-500 hover:from-amber-400 hover:to-gold text-obsidian font-bold text-xs sm:text-sm shadow-lg shadow-gold/20 transition transform active:scale-95">
+          Login
+        </button>
+
+        <button onclick="toggleMobileMenu()" class="xl:hidden p-2 rounded-lg bg-panelLight border border-white/10 text-slate-200 hover:text-gold" aria-label="Open Menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-nav-drawer" class="hidden xl:hidden border-t border-white/10 bg-obsidian/95 backdrop-blur-xl px-4 py-3">
+      <div id="mobile-nav-links" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+    </div>
+  </header>
+
+  <main id="app-viewport" class="flex-1 w-full"></main>
+
+  <div id="auth-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-6 sm:p-8 border border-gold/30 relative animate-hero">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300">✕</button>
+      <div class="flex items-center gap-2 text-gold text-xs font-mono uppercase tracking-widest mb-2">
+        <span>●</span> <span>Local Student Profile System</span>
+      </div>
+      <h2 class="text-2xl font-black mb-1">Student Access Portal</h2>
+      <p class="text-xs text-slate-400 mb-5 leading-relaxed">
+        Your profile, lesson progress, saved grading recipes, and certificate credentials are saved locally in your browser (<span class="font-mono text-cyanScope">localStorage</span>).
+      </p>
+
+      <form id="auth-form" onsubmit="handleStudentLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Full Name (Displayed on Certificate)</label>
+          <input type="text" id="auth-fullname" required minlength="2" placeholder="e.g., Arjun Karthik" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/15 focus:border-gold focus:outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Email Address</label>
+          <input type="email" id="auth-email" required placeholder="student@filmmaker.studio" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/15 focus:border-gold focus:outline-none text-sm text-white" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold to-amber-500 text-obsidian font-extrabold text-sm tracking-wide shadow-lg shadow-gold/25 hover:brightness-110 transition">
+          Activate Student Profile
+        </button>
+      </form>
+
+      <div class="mt-4 pt-4 border-t border-white/10 flex flex-col gap-2">
+        <button type="button" onclick="activateDemoProStudent()" class="w-full py-2.5 rounded-xl bg-cyanScope/15 hover:bg-cyanScope/25 border border-cyanScope/40 text-cyanScope font-semibold text-xs transition">
+          ⚡ Quick Evaluator Mode: Load Pro Student & Unlock Certificate
+        </button>
+        <button type="button" id="logout-modal-btn" onclick="handleStudentLogout()" class="hidden w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold text-xs transition">
+          Sign Out & Clear Active Session
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-white/10 bg-[#05070B] py-10 px-4 sm:px-8 mt-16">
+    <div class="max-w-[1500px] mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 text-xs text-slate-400">
+      <div class="md:col-span-2 space-y-3">
+        <div class="flex items-center gap-2 text-white font-black text-base tracking-wider">
+          <span class="text-gold">◆</span> DAVINCI RESOLVE ACADEMY
+        </div>
+        <p class="leading-relaxed max-w-xl">
+          An independent post-production education platform & browser-based simulation studio covering Video Editing, Color Theory, Primary & Node-Based Color Grading, Fusion VFX, Fairlight Audio Mastering, and Professional Delivery.
+        </p>
+        <p class="text-[11px] text-slate-500">
+          Disclaimer: Browser-based simulation labs approximate real-time color science and NLE workflows for educational mastery. Independent educational platform; not affiliated with Blackmagic Design.
+        </p>
+      </div>
+      <div class="space-y-2">
+        <div class="text-white font-bold uppercase tracking-wider">Curriculum Tracks</div>
+        <ul class="space-y-1.5">
+          <li><button onclick="navigateTo('courses')" class="hover:text-gold transition">01. DaVinci Resolve Fundamentals</button></li>
+          <li><button onclick="navigateTo('courses')" class="hover:text-gold transition">02. Professional Video Editing</button></li>
+          <li><button onclick="navigateTo('courses')" class="hover:text-gold transition">03–05. Color Theory & Node Grading</button></li>
+          <li><button onclick="navigateTo('courses')" class="hover:text-gold transition">06–08. Fusion, Fairlight & Delivery</button></li>
+        </ul>
+      </div>
+      <div class="space-y-2">
+        <div class="text-white font-bold uppercase tracking-wider">Interactive Studios</div>
+        <ul class="space-y-1.5">
+          <li><button onclick="navigateTo('livelab')" class="hover:text-cyanScope transition">Resolve Live Studio (Color & Scopes)</button></li>
+          <li><button onclick="navigateTo('practical')" class="hover:text-cyanScope transition">Color Theory & Harmony Lab</button></li>
+          <li><button onclick="navigateTo('practical')" class="hover:text-cyanScope transition">Timeline Editing & Fusion Labs</button></li>
+          <li><button onclick="navigateTo('exam')" class="hover:text-gold transition">50-Question Certification Exam</button></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+<script>
+const I18N = {
+  en: {
+    nav: {
+      home: 'Home',
+      courses: 'All Courses',
+      theory: 'Theory',
+      practical: 'Practical',
+      livelab: 'Live Lab',
+      projects: 'Practice Projects',
+      exam: 'Examination',
+      certificate: 'Certificate',
+      dashboard: 'Student Dashboard'
+    },
+    heroBadge: 'HOLLYWOOD POST-PRODUCTION & COLOR GRADING ACADEMY',
+    heroTitle: 'MASTER THE ART OF EDITING',
+    heroAnim: 'EDIT. GRADE. CREATE.',
+    heroSub: 'From Beginner to Professional Filmmaker — Master DaVinci Resolve through deep color science, interactive visual diagrams, and real-time browser grading labs.',
+    startBtn: 'Start Learning',
+    labBtn: 'Launch Live Studio',
+    loginBtn: 'Student Login',
+    beforeLabel: 'RAW LOG FOOTAGE (FLAT)',
+    afterLabel: 'CINEMATIC KODAK 2383 GRADE',
+    langNote: 'Language: English'
+  },
+  ta: {
+    nav: {
+      home: 'முகப்பு (Home)',
+      courses: 'பாடத்திட்டங்கள்',
+      theory: 'தியரி (Theory)',
+      practical: 'செய்முறை (Labs)',
+      livelab: 'Live Studio',
+      projects: 'பயிற்சித் திட்டங்கள்',
+      exam: 'தேர்வு (Exam)',
+      certificate: 'சான்றிதழ்',
+      dashboard: 'மாணவர் டாஷ்போர்டு'
+    },
+    heroBadge: 'ஹாலிவுட் போஸ்ட்-புரொடக்ஷன் & கலர் கிரேடிங் அகாடமி',
+    heroTitle: 'MASTER THE ART OF EDITING',
+    heroAnim: 'EDIT. GRADE. CREATE.',
+    heroSub: 'ஆரம்பநிலை முதல் தொழில்முறை Filmmaker வரை — DaVinci Resolve மென்பொருளின் Editing, Color Grading, Fusion VFX மற்றும் Fairlight Audio நுணுக்கங்களை நேரடி Live Lab மூலம் கற்றுக்கொள்ளுங்கள்.',
+    startBtn: 'கற்றலைத் தொடங்குங்கள்',
+    labBtn: 'Live Studio திறக்கவும்',
+    loginBtn: 'மாணவர் உள்நுழைவு',
+    beforeLabel: 'RAW LOG காட்சி (Flat)',
+    afterLabel: 'CINEMATIC கலர் கிரேடிங்',
+    langNote: 'மொழி: தமிழ் (Technical Terms in English)'
+  }
+};
+
+const CURRICULUM = [
+  {
+    id: 'm1', number: '01', level: 'Beginner',
+    title: 'DaVinci Resolve Fundamentals',
+    tamilOverview: 'DaVinci Resolve மென்பொருளின் 7 முக்கிய Page-கள், Project Settings, Frame Rate மற்றும் Video Codecs பற்றிய முழுமையான அடிப்படை அறிமுகம்.',
+    description: 'Master Blackmagic Design’s end-to-end post-production architecture, page-based workflow, color-managed project setup, and codec pipelines.',
+    topics: ['Software Introduction', 'Interface Overview', 'Media Page', 'Cut Page', 'Edit Page', 'Fusion Page', 'Color Page', 'Fairlight Page', 'Deliver Page', 'Project Settings', 'Resolution and Frame Rate', 'Video Formats and Codecs']
+  },
+  {
+    id: 'm2', number: '02', level: 'Beginner',
+    title: 'Professional Video Editing',
+    tamilOverview: 'Timeline Editing, Ripple/Roll/Slip/Slide Trimming, J-Cut & L-Cut, Speed Ramping மற்றும் Cinematic Storytelling நுட்பங்கள்.',
+    description: 'Precision timeline storytelling: dynamic trimming modes, split audio edits, optical-flow speed ramps, multicam syncing, and commercial pacing.',
+    topics: ['Media Import', 'Timeline Editing', 'Cutting and Trimming', 'Ripple Edit', 'Roll Edit', 'Slip and Slide Edit', 'J Cut and L Cut', 'Transitions', 'Keyframe Animation', 'Speed Ramping', 'Multicam Editing', 'Cinematic Storytelling', 'Wedding Video Editing', 'Commercial Advertisement Editing']
+  },
+  {
+    id: 'm3', number: '03', level: 'Intermediate',
+    title: 'Complete Color Theory',
+    tamilOverview: 'RGB Color Model, Color Wheel, Complementary & Triadic Harmonies, Skin Tone Theory மற்றும் சினிமா வண்ண உளவியல்.',
+    description: 'Understand additive light physics, perceptual color harmonies, human skin-tone vectors, and emotional visual storytelling.',
+    topics: ['RGB Color Model', 'Color Wheel', 'Primary and Secondary Colors', 'Complementary Colors', 'Analogous Colors', 'Triadic Colors', 'Split Complementary Colors', 'Hue Saturation Luminance', 'Color Temperature', 'Color Psychology', 'Skin Tone Theory', 'Cinematic Color Palettes', 'Color Harmony']
+  },
+  {
+    id: 'm4', number: '04', level: 'Intermediate',
+    title: 'Professional Color Correction',
+    tamilOverview: 'Exposure, White Balance, Contrast, Pivot, Lift/Gamma/Gain மற்றும் Waveform, RGB Parade, Vectorscope மூலம் துல்லியமாக நிறம் சரிசெய்தல்.',
+    description: 'Normalize exposure, neutralize color casts, balance tonal ranges with Lift/Gamma/Gain, and read hardware video scopes like a Hollywood colorist.',
+    topics: ['Exposure', 'White Balance', 'Contrast', 'Pivot', 'Lift Gamma Gain', 'Offset', 'Highlights and Shadows', 'RGB Parade', 'Waveform', 'Vectorscope', 'Histogram', 'Skin Tone Correction', 'Shot Matching']
+  },
+  {
+    id: 'm5', number: '05', level: 'Advanced',
+    title: 'Advanced Cinematic Color Grading',
+    tamilOverview: 'Serial/Parallel/Layer Nodes, Custom Curves, HSL Qualifier, Power Windows, LOG Footage Grading மற்றும் Hollywood Teal & Orange லுக்.',
+    description: 'Architect complex non-destructive node trees, isolate subjects with 3D qualifiers & tracked Power Windows, and craft filmic Kodak 2383 emulation.',
+    topics: ['Node Based Grading', 'Serial Nodes', 'Parallel Nodes', 'Layer Mixer', 'Custom Curves', 'Hue vs Hue', 'Hue vs Saturation', 'Hue vs Luminance', 'HSL Qualifier', 'Power Windows', 'Tracking', 'Color Space Transform', 'Color Management', 'LOG Footage Grading', 'LUT Creation', 'HDR Grading', 'Film Emulation', 'Teal and Orange', 'Wedding Color Grading', 'Commercial Color Grading', 'Hollywood Cinematic Look']
+  },
+  {
+    id: 'm6', number: '06', level: 'Advanced',
+    title: 'Fusion and Visual Effects',
+    tamilOverview: 'Node-Based Compositing, Motion Graphics, Masking, Green Screen Keying, Planar Tracking மற்றும் 3D Text அனிமேஷன்.',
+    description: 'Build procedural motion graphics, clean chroma keys, planar screen replacements, rotoscoping masks, and 3D particle systems inside Fusion.',
+    topics: ['Fusion Interface', 'Node Based Compositing', 'Text Animation', 'Motion Graphics', 'Masking', 'Green Screen', 'Motion Tracking', 'Planar Tracking', 'Rotoscoping', '3D Text', 'Particles', 'Logo Animation', 'Visual Effects']
+  },
+  {
+    id: 'm7', number: '07', level: 'Professional',
+    title: 'Fairlight Audio Mastering',
+    tamilOverview: 'Audio Waveforms, Noise Reduction, Parametric Equalizer, Compressor, Dialogue Enhancement மற்றும் சினிமா சவுண்ட் மிக்ஸிங்.',
+    description: 'Sculpt broadcast-clean dialogue, eliminate room noise, balance music beds with sidechain compression, and master to -14 LUFS standards.',
+    topics: ['Audio Editing', 'Audio Waveforms', 'Noise Reduction', 'Equalizer', 'Compressor', 'Dialogue Enhancement', 'Sound Design', 'Background Music Mixing', 'Audio Mastering']
+  },
+  {
+    id: 'm8', number: '08', level: 'Professional',
+    title: 'Professional Export and Delivery',
+    tamilOverview: 'YouTube, Instagram Reels, 4K Master Export, Wedding Film & Commercial Delivery மற்றும் கிளையன்ட் ஒர்க்ஃப்ளோ.',
+    description: 'Configure bitrates, chroma subsampling, color space tags, and deliverable masters for cinema, broadcast, YouTube 4K, and vertical social.',
+    topics: ['Render Settings', 'YouTube Export', 'Instagram Reels Export', '4K Video Export', 'Wedding Film Delivery', 'Commercial Advertisement Delivery', 'Professional Client Workflow', 'Final Portfolio Project']
+  }
+];
+
+const TOPIC_SPECIALS = {
+  'Exposure': {
+    visualType: 'exposure',
+    definition: 'Exposure in DaVinci Resolve controls overall luminance energy measured in IRE (0–100) or photographic stops, preserving shadow texture above 0 IRE and highlight detail below 100 IRE.',
+    tamilSummary: 'Exposure என்பது காட்சியின் ஒட்டுமொத்த வெளிச்ச அளவை (Luminance IRE) கட்டுப்படுத்துவதாகும். நிழல்களில் (Shadows) உள்ள விவரங்களையும் வெளிச்சமான பகுதிகளில் (Highlights) உள்ள விவரங்களையும் பாதுகாக்கிறது.',
+    shortcuts: [['Alt + Wheel', 'Fine Exposure Trim'], ['Ctrl + Z', 'Undo Step'], ['Shift + H', 'Highlight Mode']],
+    steps: [
+      'Activate the Waveform scope on the Color Page to inspect luminance distribution.',
+      'Anchor blacks around 5–10 IRE without crushing shadow detail at 0 IRE.',
+      'Place skin and midtones cleanly around 50–65 IRE.',
+      'Roll off bright highlights below 95–100 IRE.'
+    ],
+    proTip: 'In LOG footage, expose slightly brighter to the right without clipping highlights, then pull exposure down in Resolve for cleaner shadows.',
+    mistake: 'Pushing Gain blindly in dark footage raises shadow noise.',
+    realWorld: 'Outdoor Indian wedding sunlight recovery preserving bridal gold embroidery and skin tones.',
+    quiz: {
+      q: 'What happens when luminance exceeds 100 IRE on the Waveform scope?',
+      options: ['Shadow crushing', 'Highlight clipping', 'Vectorscope inversion', 'Frame drop'],
+      answer: 1,
+      explain: 'Above 100 IRE, bright highlight detail clips into flat white.'
+    }
+  },
+  'Skin Tone Theory': {
+    visualType: 'skintone',
+    definition: 'All human skin tones sit along the 11 o’clock Flesh Tone Line (I-Line) on the Vectorscope regardless of complexion.',
+    tamilSummary: 'மனிதர்களின் சரும நிறம் எந்த நிறமாக இருந்தாலும் Vectorscope-ல் உள்ள Skin Tone Line (11 மணி திசை) மீது அமைய வேண்டும்.',
+    shortcuts: [['Shift + H', 'Qualifier Mask'], ['Alt + O', 'Outside Node'], ['Ctrl + F', 'Fullscreen Viewer']],
+    steps: [
+      'Enable Skin Tone Indicator on the Vectorscope.',
+      'Isolate subject skin with a Power Window or Qualifier.',
+      'Align the Vectorscope trace along the 11 o’clock line.',
+      'Adjust Temperature/Tint or Gamma hue to remove color casts.'
+    ],
+    proTip: 'Keep skin saturation balanced so faces look natural and lifelike rather than overly orange.',
+    mistake: 'Applying heavy Teal & Orange LUTs globally without checking skin tones.',
+    realWorld: 'Matching multi-camera portrait shots during wedding and commercial shoots.',
+    quiz: {
+      q: 'Where does the human Skin Tone Line sit on a standard Vectorscope?',
+      options: ['3 o’clock', '6 o’clock', '11 o’clock', '9 o’clock'],
+      answer: 2,
+      explain: 'Human skin tones align along the 11 o’clock Flesh Tone Line.'
+    }
+  }
+};
+
+function getTopicContent(moduleObj, topicName) {
+  if (TOPIC_SPECIALS[topicName]) return TOPIC_SPECIALS[topicName];
+  const lower = topicName.toLowerCase();
+  let visualType = 'timeline';
+  if (lower.includes('exposure') || lower.includes('waveform') || lower.includes('histogram') || lower.includes('highlight') || lower.includes('shadow')) visualType = 'exposure';
+  else if (lower.includes('skin') || lower.includes('vectorscope')) visualType = 'skintone';
+  else if (lower.includes('node') || lower.includes('fusion') || lower.includes('serial') || lower.includes('parallel') || lower.includes('layer')) visualType = 'nodes';
+  else if (lower.includes('wheel') || lower.includes('harmony') || lower.includes('complementary') || lower.includes('triadic') || lower.includes('analogous') || lower.includes('rgb') || lower.includes('palette')) visualType = 'harmony';
+
+  return {
+    visualType,
+    definition: `${topicName} is an essential workflow inside ${moduleObj.title} (${moduleObj.level}). Mastering ${topicName} in DaVinci Resolve delivers repeatable, non-destructive post-production quality.`,
+    tamilSummary: `${moduleObj.title} பிரிவில் உள்ள "${topicName}" என்பது தொழில்முறை வீடியோ எடிட்டிங் மற்றும் கலர் கிரேடிங்கில் முக்கியமான நுட்பமாகும்.`,
+    shortcuts: [['Ctrl + B', 'Blade Cut'], ['Alt + S', 'Add Serial Node'], ['Spacebar', 'Play / Pause']],
+    steps: [
+      `Set up your timeline and inspect clip properties before working on ${topicName}.`,
+      `Apply ${topicName} step-by-step while monitoring scopes and viewer feedback.`,
+      `Refine transitions, keyframes, or color balance smoothly.`,
+      `Toggle bypass/compare to verify natural results.`
+    ],
+    proTip: `Save your calibrated settings as presets or PowerGrades to speed up future edits.`,
+    mistake: `Over-adjusting sliders aggressively instead of making clean, controlled refinements.`,
+    realWorld: `Used across commercial ads, cinematic films, wedding productions, and social media delivery.`,
+    quiz: {
+      q: `What is the main advantage of mastering "${topicName}" in DaVinci Resolve?`,
+      options: ['Replaces lighting on set', 'Provides non-destructive precision and studio consistency', 'Converts 720p to 8K automatically', 'Turns off GPU'],
+      answer: 1,
+      explain: `${topicName} gives clean, repeatable control over your edit, grade, or mix.`
+    }
+  };
+}
+
+const STORAGE_KEY = 'davinci_resolve_academy_state_v1';
+const DEFAULT_STATE = {
+  lang: 'en',
+  currentView: 'home',
+  selectedModuleId: 'm1',
+  selectedTopicIndex: 0,
+  student: null,
+  completedTopics: [],
+  bookmarkedTopics: [],
+  completedAssignments: [],
+  quizScores: {},
+  examResult: null,
+  savedRecipes: [
+    {
+      name: 'Kodak 2383 Hollywood Print',
+      date: 'Studio Preset',
+      params: { exposure: 4, contrast: 18, saturation: 8, temperature: 6, tint: -2, liftR: -4, liftG: 2, liftB: 8, gainR: 8, gainG: 2, gainB: -6, filmFade: 10, vignette: 22 }
+    }
+  ]
+};
+
+let appState = loadState();
+let homeWipeCleanup = null;
+let activeLevelFilter = 'All';
+let activePracticalTab = 'color_lab';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+  } catch (e) {}
+  return { ...DEFAULT_STATE };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+  updateHeaderStatus();
+}
+
+function getTotalTopicCount() {
+  return CURRICULUM.reduce((acc, m) => acc + m.topics.length, 0);
+}
+
+function getCompletionPercentage() {
+  const total = getTotalTopicCount();
+  return total ? Math.min(100, Math.round((appState.completedTopics.length / total) * 100)) : 0;
+}
+
+function showToast(msg, type = 'gold') {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+  const el = document.createElement('div');
+  const borderClass = type === 'cyan' ? 'border-cyanScope text-cyanScope' : type === 'green' ? 'border-emerald-400 text-emerald-300' : 'border-gold text-gold';
+  el.className = `glass-panel px-4 py-3 rounded-xl border ${borderClass} text-xs font-semibold shadow-2xl flex items-center gap-2.5 animate-hero pointer-events-auto`;
+  el.innerHTML = `<span>●</span><span class="text-white">${msg}</span>`;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(10px)';
+    el.style.transition = 'all 0.3s ease';
+    setTimeout(() => el.remove(), 320);
+  }, 3000);
+}
+
+const PRACTICE_ASSETS = [
+  { id: 'indian_wedding', name: 'Indian Wedding Portrait', tag: 'Rec.709' },
+  { id: 'natural_portrait', name: 'Natural Daylight Portrait', tag: 'Rec.709' },
+  { id: 'flat_log', name: 'Flat LOG Style Image', tag: 'S-Log3' },
+  { id: 'golden_hour', name: 'Golden Hour Cinema', tag: 'Rec.709' },
+  { id: 'night_street', name: 'Night Street Neon Scene', tag: 'Low Light' },
+  { id: 'outdoor_landscape', name: 'Outdoor Mountain Landscape', tag: 'Landscape' },
+  { id: 'commercial_product', name: 'Luxury Commercial Watch', tag: 'Commercial' },
+  { id: 'underexposed', name: 'Underexposed Scene (-2.5 Stops)', tag: '-2.5 EV' },
+  { id: 'overexposed', name: 'Overexposed Scene (+2.2 Stops)', tag: '+2.2 EV' }
+];
+
+function renderPhotographicScene(canvas, assetId = 'indian_wedding') {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.save();
+
+  if (assetId === 'night_street') {
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#070D19');
+    bg.addColorStop(0.5, '#0F1E36');
+    bg.addColorStop(1, '#1A1226');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    const bokeh = [
+      { x: 0.15, y: 0.25, r: 38, c: 'rgba(0, 212, 255, 0.35)' },
+      { x: 0.82, y: 0.22, r: 46, c: 'rgba(255, 168, 0, 0.42)' },
+      { x: 0.72, y: 0.42, r: 28, c: 'rgba(255, 75, 110, 0.35)' },
+      { x: 0.24, y: 0.55, r: 32, c: 'rgba(0, 225, 190, 0.30)' }
+    ];
+    bokeh.forEach(b => {
+      const g = ctx.createRadialGradient(w * b.x, h * b.y, 2, w * b.x, h * b.y, b.r);
+      g.addColorStop(0, b.c);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(w * b.x, h * b.y, b.r, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (assetId === 'outdoor_landscape' || assetId === 'golden_hour') {
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.68);
+    if (assetId === 'golden_hour') {
+      sky.addColorStop(0, '#1D3557'); sky.addColorStop(0.45, '#E07A5F'); sky.addColorStop(1, '#F4A261');
+    } else {
+      sky.addColorStop(0, '#1B4965'); sky.addColorStop(0.6, '#62B6CB'); sky.addColorStop(1, '#BEE9E8');
+    }
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = assetId === 'golden_hour' ? '#3D2C3E' : '#2B4C65';
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.65); ctx.lineTo(w * 0.22, h * 0.42); ctx.lineTo(w * 0.48, h * 0.58);
+    ctx.lineTo(w * 0.76, h * 0.38); ctx.lineTo(w, h * 0.55); ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.fill();
+
+    ctx.fillStyle = '#1B4332'; ctx.fillRect(0, h * 0.64, w, h * 0.36);
+  } else if (assetId === 'commercial_product') {
+    const studio = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, w * 0.65);
+    studio.addColorStop(0, '#2C3344'); studio.addColorStop(0.6, '#141821'); studio.addColorStop(1, '#07090D');
+    ctx.fillStyle = studio; ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5, cy = h * 0.46, r = Math.min(w, h) * 0.22;
+    ctx.fillStyle = '#C9963B'; ctx.fillRect(cx - r * 0.42, cy - r * 1.55, r * 0.84, r * 3.1);
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.12, 0, Math.PI * 2); ctx.fillStyle = '#E5B95C'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#0D131F'; ctx.fill();
+    ctx.strokeStyle = '#FFD166'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.82, 0, Math.PI * 2); ctx.stroke();
+  } else {
+    const isWedding = assetId === 'indian_wedding';
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.4, 20, w * 0.5, h * 0.5, w * 0.75);
+    if (isWedding) {
+      bg.addColorStop(0, '#5C2A1D'); bg.addColorStop(0.55, '#331814'); bg.addColorStop(1, '#160B0A');
+    } else {
+      bg.addColorStop(0, '#4A5D5E'); bg.addColorStop(0.6, '#273538'); bg.addColorStop(1, '#12191B');
+    }
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+    if (isWedding) {
+      for (let i = 0; i < 9; i++) {
+        const bx = w * (0.1 + i * 0.1);
+        const by = h * (0.18 + (i % 3) * 0.14);
+        const rg = ctx.createRadialGradient(bx, by, 2, bx, by, 34);
+        rg.addColorStop(0, 'rgba(255, 184, 28, 0.45)');
+        rg.addColorStop(1, 'rgba(255, 184, 28, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(bx, by, 34, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    const cx = w * 0.5, headY = h * 0.42, headR = Math.min(w, h) * 0.165;
+    ctx.fillStyle = isWedding ? '#8B1E24' : '#2C3E50';
+    ctx.beginPath(); ctx.ellipse(cx, h * 0.88, headR * 2.35, headR * 1.65, 0, Math.PI, Math.PI * 2); ctx.fill();
+
+    if (isWedding) {
+      ctx.strokeStyle = '#E5B24C'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(cx, h * 0.68, headR * 0.95, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    }
+
+    const neckGrad = ctx.createLinearGradient(cx - headR * 0.4, headY + headR * 0.7, cx + headR * 0.4, headY + headR * 1.4);
+    neckGrad.addColorStop(0, '#B87A56'); neckGrad.addColorStop(0.5, '#C98A63'); neckGrad.addColorStop(1, '#9E6240');
+    ctx.fillStyle = neckGrad; ctx.fillRect(cx - headR * 0.38, headY + headR * 0.75, headR * 0.76, headR * 0.8);
+
+    ctx.fillStyle = '#181312';
+    ctx.beginPath(); ctx.ellipse(cx, headY - headR * 0.05, headR * 1.08, headR * 1.24, 0, 0, Math.PI * 2); ctx.fill();
+
+    const faceGrad = ctx.createRadialGradient(cx - headR * 0.28, headY - headR * 0.15, headR * 0.1, cx, headY, headR * 1.15);
+    faceGrad.addColorStop(0, '#E3A781'); faceGrad.addColorStop(0.55, '#C88760'); faceGrad.addColorStop(1, '#8F5638');
+    ctx.fillStyle = faceGrad;
+    ctx.beginPath(); ctx.ellipse(cx, headY, headR * 0.86, headR * 1.12, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#1E1614';
+    ctx.fillRect(cx - headR * 0.52, headY - headR * 0.26, headR * 0.34, 3.5);
+    ctx.fillRect(cx + headR * 0.18, headY - headR * 0.26, headR * 0.34, 3.5);
+
+    ctx.fillStyle = '#F5F2EB';
+    ctx.beginPath();
+    ctx.ellipse(cx - headR * 0.34, headY - headR * 0.1, headR * 0.14, headR * 0.07, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + headR * 0.34, headY - headR * 0.1, headR * 0.14, headR * 0.07, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#241814';
+    ctx.beginPath();
+    ctx.arc(cx - headR * 0.34, headY - headR * 0.1, headR * 0.06, 0, Math.PI * 2);
+    ctx.arc(cx + headR * 0.34, headY - headR * 0.1, headR * 0.06, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (isWedding) {
+      ctx.fillStyle = '#B91C1C'; ctx.beginPath(); ctx.arc(cx, headY - headR * 0.22, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFD166'; ctx.beginPath(); ctx.arc(cx, headY - headR * 0.52, 6, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = isWedding ? '#9E2A2B' : '#A65E58';
+    ctx.beginPath(); ctx.ellipse(cx, headY + headR * 0.48, headR * 0.24, headR * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+  if (assetId === 'flat_log') {
+    for (let i = 0; i < d.length; i += 4) {
+      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      for (let c = 0; c < 3; c++) {
+        const v = lum + (d[i + c] - lum) * 0.42;
+        d[i + c] = 56 + (v / 255) * 142;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  } else if (assetId === 'underexposed') {
+    for (let i = 0; i < d.length; i += 4) { d[i] *= 0.34; d[i + 1] *= 0.35; d[i + 2] *= 0.40; }
+    ctx.putImageData(imgData, 0, 0);
+  } else if (assetId === 'overexposed') {
+    for (let i = 0; i < d.length; i += 4) {
+      d[i] = Math.min(255, d[i] * 1.68 + 42);
+      d[i + 1] = Math.min(255, d[i + 1] * 1.65 + 40);
+      d[i + 2] = Math.min(255, d[i + 2] * 1.55 + 36);
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+  ctx.restore();
+}
+
+function renderNav() {
+  const t = I18N[appState.lang].nav;
+  const items = [
+    { id: 'home', label: t.home },
+    { id: 'courses', label: t.courses },
+    { id: 'theory', label: t.theory },
+    { id: 'practical', label: t.practical },
+    { id: 'livelab', label: t.livelab, badge: 'STUDIO' },
+    { id: 'projects', label: t.projects },
+    { id: 'exam', label: t.exam },
+    { id: 'certificate', label: t.certificate },
+    { id: 'dashboard', label: t.dashboard }
+  ];
+
+  const desktopNav = document.getElementById('main-nav');
+  const mobileNav = document.getElementById('mobile-nav-links');
+
+  if (desktopNav) {
+    desktopNav.innerHTML = items.map(item => {
+      const active = appState.currentView === item.id;
+      return `
+        <button onclick="navigateTo('${item.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
+          active
+            ? 'bg-gradient-to-r from-gold/20 to-cyanScope/20 text-gold border border-gold/40 shadow-inner'
+            : 'text-slate-300 hover:text-white hover:bg-white/5'
+        }">
+          <span>${item.label}</span>
+          ${item.badge ? `<span class="text-[9px] px-1.5 py-0.2 rounded bg-cyanScope/20 text-cyanScope font-mono">${item.badge}</span>` : ''}
+        </button>
+      `;
+    }).join('');
+  }
+
+  if (mobileNav) {
+    mobileNav.innerHTML = items.map(item => {
+      const active = appState.currentView === item.id;
+      return `
+        <button onclick="navigateTo('${item.id}'); toggleMobileMenu(false);" class="px-3 py-2.5 rounded-xl text-left text-xs font-semibold border transition ${
+          active ? 'bg-gold/20 border-gold text-gold' : 'bg-panel border-white/10 text-slate-300'
+        }">
+          ${item.label}
+        </button>
+      `;
+    }).join('');
+  }
+
+  updateHeaderStatus();
+}
+
+function updateHeaderStatus() {
+  const pct = getCompletionPercentage();
+  const progEl = document.getElementById('nav-progress-text');
+  if (progEl) progEl.textContent = `${pct}%`;
+
+  const authBtn = document.getElementById('nav-auth-btn');
+  if (authBtn) {
+    if (appState.student) {
+      authBtn.textContent = `👤 ${appState.student.name.split(' ')[0]}`;
+      authBtn.onclick = () => navigateTo('dashboard');
+    } else {
+      authBtn.textContent = appState.lang === 'ta' ? 'உள்நுழைவு' : 'Login';
+      authBtn.onclick = () => openAuthModal();
+    }
+  }
+}
+
+function toggleMobileMenu(force) {
+  const drawer = document.getElementById('mobile-nav-drawer');
+  if (!drawer) return;
+  if (typeof force === 'boolean') drawer.classList.toggle('hidden', !force);
+  else drawer.classList.toggle('hidden');
+}
+
+function toggleLanguage() {
+  appState.lang = appState.lang === 'en' ? 'ta' : 'en';
+  saveState();
+  renderNav();
+  renderCurrentView();
+  showToast(I18N[appState.lang].langNote, 'cyan');
+}
+
+function navigateTo(viewId, extra = {}) {
+  if (typeof homeWipeCleanup === 'function') {
+    homeWipeCleanup();
+    homeWipeCleanup = null;
+  }
+  if (extra.moduleId) appState.selectedModuleId = extra.moduleId;
+  if (typeof extra.topicIndex === 'number') appState.selectedTopicIndex = extra.topicIndex;
+  appState.currentView = viewId;
+  saveState();
+  renderNav();
+  renderCurrentView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openAuthModal() {
+  const modal = document.getElementById('auth-modal');
+  modal.classList.remove('hidden'); modal.classList.add('flex');
+  if (appState.student) {
+    document.getElementById('auth-fullname').value = appState.student.name;
+    document.getElementById('auth-email').value = appState.student.email;
+    document.getElementById('logout-modal-btn').classList.remove('hidden');
+  } else {
+    document.getElementById('logout-modal-btn').classList.add('hidden');
+  }
+}
+
+function closeAuthModal() {
+  const modal = document.getElementById('auth-modal');
+  modal.classList.add('hidden'); modal.classList.remove('flex');
+}
+
+function handleStudentLogin(e) {
+  e.preventDefault();
+  const name = document.getElementById('auth-fullname').value.trim();
+  const email = document.getElementById('auth-email').value.trim();
+  if (!name || !email.includes('@')) return;
+  appState.student = { name, email, joinedDate: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) };
+  saveState(); closeAuthModal(); renderNav(); renderCurrentView();
+  showToast(`Welcome, ${name}!`, 'gold');
+}
+
+function handleStudentLogout() {
+  appState.student = null;
+  saveState(); closeAuthModal(); renderNav(); renderCurrentView();
+}
+
+function activateDemoProStudent() {
+  const allKeys = [];
+  CURRICULUM.forEach(m => m.topics.forEach((_, idx) => allKeys.push(`${m.id}-${idx}`)));
+  appState.student = { name: 'Aarav Sundaram', email: 'aarav.colorist@resolveacademy.edu', joinedDate: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) };
+  appState.completedTopics = allKeys;
+  appState.examResult = { score: 46, total: 50, percentage: 92, passed: true, date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), certId: 'DRA-2026-8849-PRO' };
+  saveState(); closeAuthModal(); renderNav(); renderCurrentView();
+  showToast('Evaluator Pro Profile Loaded!', 'green');
+}
+
+/* HOME VIEW */
+function renderHomeView(container) {
+  if (typeof homeWipeCleanup === 'function') { homeWipeCleanup(); homeWipeCleanup = null; }
+  const t = I18N[appState.lang];
+  const totalTopics = getTotalTopicCount();
+
+  container.innerHTML = `
+    <div class="relative overflow-hidden">
+      <div class="ambient-orb-gold w-[600px] h-[600px] rounded-full absolute -top-40 -left-32 pointer-events-none"></div>
+      <div class="ambient-orb-cyan w-[550px] h-[550px] rounded-full absolute top-20 -right-32 pointer-events-none"></div>
+
+      <section class="max-w-[1500px] mx-auto px-4 sm:px-8 pt-10 pb-16 lg:pt-16 lg:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-6 space-y-6 animate-hero">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-panelLight/90 border border-gold/30 text-[11px] font-mono tracking-widest text-gold uppercase">
+            <span class="w-2 h-2 rounded-full bg-gold animate-ping"></span>
+            <span>${t.heroBadge}</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl xl:text-6xl font-black tracking-tight leading-[1.06]">
+            ${t.heroTitle}
+            <span class="block mt-2 cinema-gradient-text">${t.heroAnim}</span>
+          </h1>
+
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">${t.heroSub}</p>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
+            <button onclick="navigateTo('courses')" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-gold to-amber-500 hover:from-amber-400 hover:to-gold text-obsidian font-extrabold text-sm tracking-wide shadow-xl shadow-gold/25 transition transform hover:-translate-y-0.5">
+              🎬 ${t.startBtn}
+            </button>
+            <button onclick="navigateTo('livelab')" class="px-6 py-3.5 rounded-xl bg-cyanScope/15 hover:bg-cyanScope/25 border border-cyanScope/40 text-cyanScope font-bold text-sm tracking-wide transition flex items-center gap-2">
+              <span>🎛️</span> <span>${t.labBtn}</span>
+            </button>
+            <button onclick="openAuthModal()" class="px-5 py-3.5 rounded-xl glass-panel hover:border-white/30 text-white font-semibold text-sm transition">
+              ${appState.student ? '👤 ' + appState.student.name : t.loginBtn}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+            <div class="glass-panel p-3.5 rounded-xl border border-white/10">
+              <div class="text-2xl font-black text-gold font-mono">08</div>
+              <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Studio Modules</div>
+            </div>
+            <div class="glass-panel p-3.5 rounded-xl border border-white/10">
+              <div class="text-2xl font-black text-cyanScope font-mono">${totalTopics}+</div>
+              <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Theory Lessons</div>
+            </div>
+            <div class="glass-panel p-3.5 rounded-xl border border-white/10">
+              <div class="text-2xl font-black text-white font-mono">05</div>
+              <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Interactive Labs</div>
+            </div>
+            <div class="glass-panel p-3.5 rounded-xl border border-white/10">
+              <div class="text-2xl font-black text-emerald-400 font-mono">50 Qs</div>
+              <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Pro Certification</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 animate-hero">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-white/15 shadow-2xl">
+            <div class="flex items-center justify-between mb-3 text-xs">
+              <div class="flex items-center gap-2 font-mono">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-gold"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span class="text-slate-400 ml-1">COLOR_PAGE // NODE_04_KODAK_2383</span>
+              </div>
+              <span class="text-[11px] text-cyanScope font-mono">DRAG WIPE SLIDER ↔</span>
+            </div>
+
+            <div id="hero-compare-box" class="relative w-full aspect-[16/10] rounded-xl overflow-hidden select-none cursor-ew-resize border border-white/10 bg-obsidian">
+              <canvas id="hero-graded-canvas" width="640" height="400" class="absolute inset-0 w-full h-full object-cover block"></canvas>
+              <div id="hero-raw-clip" class="absolute inset-y-0 left-0 overflow-hidden" style="width: 50%;">
+                <canvas id="hero-raw-canvas" width="640" height="400" class="w-[640px] max-w-none h-full object-cover block"></canvas>
+              </div>
+              <div class="absolute top-3 left-3 px-2.5 py-1 rounded bg-black/70 backdrop-blur text-[10px] font-mono text-slate-300 border border-white/15 pointer-events-none z-10">${t.beforeLabel}</div>
+              <div class="absolute top-3 right-3 px-2.5 py-1 rounded bg-gold/90 text-obsidian font-bold text-[10px] font-mono pointer-events-none z-10">${t.afterLabel}</div>
+              <div id="hero-wipe-line" class="absolute top-0 bottom-0 w-0.5 bg-gold shadow-[0_0_15px_#FFB800] pointer-events-none z-20" style="left: 50%;">
+                <div class="w-8 h-8 rounded-full bg-obsidian border-2 border-gold text-gold flex items-center justify-center text-xs font-bold absolute top-1/2 -translate-x-1/2 -translate-y-1/2 shadow-lg">↔</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 mt-4 pt-3 border-t border-white/10 text-center">
+              <div class="bg-obsidian/80 rounded-xl p-2.5 border border-white/5">
+                <div class="text-[10px] font-mono text-slate-400 mb-1.5">LIFT (SHADOWS)</div>
+                <div class="w-12 h-12 mx-auto color-wheel-disc flex items-center justify-center">
+                  <span class="w-2.5 h-2.5 rounded-full bg-cyanScope border border-white translate-x-[-4px] translate-y-[3px]"></span>
+                </div>
+              </div>
+              <div class="bg-obsidian/80 rounded-xl p-2.5 border border-white/5">
+                <div class="text-[10px] font-mono text-slate-400 mb-1.5">GAMMA (SKIN)</div>
+                <div class="w-12 h-12 mx-auto color-wheel-disc flex items-center justify-center">
+                  <span class="w-2.5 h-2.5 rounded-full bg-gold border border-white translate-x-[3px] translate-y-[-2px]"></span>
+                </div>
+              </div>
+              <div class="bg-obsidian/80 rounded-xl p-2.5 border border-white/5">
+                <div class="text-[10px] font-mono text-slate-400 mb-1.5">GAIN (HIGHLIGHTS)</div>
+                <div class="w-12 h-12 mx-auto color-wheel-disc flex items-center justify-center">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-300 border border-white translate-x-[4px] translate-y-[-3px]"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="max-w-[1500px] mx-auto px-4 sm:px-8 py-12">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-cyanScope">COMPLETE STUDIO SYLLABUS</span>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">8 Comprehensive Post-Production Modules</h2>
+          </div>
+          <button onclick="navigateTo('courses')" class="text-xs font-bold text-gold hover:underline">View All ${totalTopics} Topics →</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+          ${CURRICULUM.map(mod => {
+            const doneCount = mod.topics.filter((_, idx) => appState.completedTopics.includes(`${mod.id}-${idx}`)).length;
+            const modPct = Math.round((doneCount / mod.topics.length) * 100);
+            return `
+              <div onclick="navigateTo('theory', { moduleId: '${mod.id}', topicIndex: 0 })" class="glass-panel glass-card-hover rounded-2xl p-5 cursor-pointer flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-gold/15 text-gold border border-gold/30">MODULE ${mod.number}</span>
+                    <span class="text-[11px] font-mono text-slate-400">${mod.level}</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-white mb-2">${mod.title}</h3>
+                  <p class="text-xs text-slate-400 leading-relaxed mb-4">${appState.lang === 'ta' ? mod.tamilOverview : mod.description}</p>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
+                    <span>${mod.topics.length} Topics</span>
+                    <span class="text-cyanScope">${modPct}% Complete</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-obsidian rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-gold to-cyanScope transition-all duration-500" style="width: ${modPct}%"></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <section class="max-w-[1500px] mx-auto px-4 sm:px-8 py-8">
+        <div class="glass-panel rounded-3xl p-6 sm:p-10 border border-cyanScope/30 bg-gradient-to-r from-panel via-[#121926] to-panel relative overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyanScope/15 border border-cyanScope/30 text-cyanScope text-xs font-mono">
+                <span>⚡ BROWSER-BASED COLOR GRADING & SCOPE ENGINE</span>
+              </div>
+              <h2 class="text-2xl sm:text-4xl font-black">RESOLVE LIVE STUDIO</h2>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Grade real photographs and uploaded videos directly in your browser with Lift/Gamma/Gain wheels, Serial Nodes, Power Windows, .cube LUTs, and live Waveform, Parade, Vectorscope, and Histogram scopes.
+              </p>
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button onclick="navigateTo('livelab')" class="px-6 py-3 rounded-xl bg-cyanScope text-obsidian font-extrabold text-xs sm:text-sm hover:brightness-110 transition">
+                  Open Resolve Live Studio →
+                </button>
+                <button onclick="navigateTo('practical')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs sm:text-sm transition">
+                  Explore 4 Specialized Labs
+                </button>
+              </div>
+            </div>
+            <div class="lg:col-span-5 grid grid-cols-2 gap-3 text-xs font-mono">
+              <div class="bg-obsidian/90 p-4 rounded-2xl border border-white/10">
+                <div class="text-gold font-bold mb-1">4 COLOR WHEELS</div>
+                <div class="text-slate-400 text-[11px]">Lift, Gamma, Gain & Offset</div>
+              </div>
+              <div class="bg-obsidian/90 p-4 rounded-2xl border border-white/10">
+                <div class="text-cyanScope font-bold mb-1">LIVE VIDEO SCOPES</div>
+                <div class="text-slate-400 text-[11px]">Waveform, Parade, Vectorscope</div>
+              </div>
+              <div class="bg-obsidian/90 p-4 rounded-2xl border border-white/10">
+                <div class="text-emerald-400 font-bold mb-1">SERIAL NODE GRAPH</div>
+                <div class="text-slate-400 text-[11px]">Add, bypass & grade nodes</div>
+              </div>
+              <div class="bg-obsidian/90 p-4 rounded-2xl border border-white/10">
+                <div class="text-amber-300 font-bold mb-1">.CUBE LUT I/O</div>
+                <div class="text-slate-400 text-[11px]">Import & export 3D LUTs</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  `;
+
+  renderPhotographicScene(document.getElementById('hero-raw-canvas'), 'flat_log');
+  renderPhotographicScene(document.getElementById('hero-graded-canvas'), 'indian_wedding');
+
+  const box = document.getElementById('hero-compare-box');
+  const clip = document.getElementById('hero-raw-clip');
+  const line = document.getElementById('hero-wipe-line');
+  if (box && clip && line) {
+    let dragging = false;
+    const updateWipe = (clientX) => {
+      const rect = box.getBoundingClientRect();
+      const clamped = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
+      clip.style.width = `${clamped}%`;
+      line.style.left = `${clamped}%`;
+    };
+    const onMouseDown = (e) => { dragging = true; updateWipe(e.clientX); };
+    const onMouseUp = () => { dragging = false; };
+    const onMouseMove = (e) => { if (dragging) updateWipe(e.clientX); };
+    const onTouchStart = (e) => { dragging = true; if (e.touches[0]) updateWipe(e.touches[0].clientX); };
+    const onTouchMove = (e) => { if (dragging && e.touches[0]) updateWipe(e.touches[0].clientX); };
+    const onTouchEnd = () => { dragging = false; };
+
+    box.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('mousemove', onMouseMove);
+    box.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd);
+
+    homeWipeCleanup = () => {
+      box.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('mousemove', onMouseMove);
+      box.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+    };
+  }
+}
+
+/* ALL COURSES VIEW */
+function renderCoursesView(container) {
+  const levels = ['All', 'Beginner', 'Intermediate', 'Advanced', 'Professional'];
+  const filtered = activeLevelFilter === 'All' ? CURRICULUM : CURRICULUM.filter(m => m.level === activeLevelFilter);
+
+  container.innerHTML = `
+    <div class="max-w-[1500px] mx-auto px-4 sm:px-8 py-10 space-y-8 animate-hero">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono text-gold uppercase tracking-widest">STRUCTURED LEARNING PATH</span>
+          <h1 class="text-3xl sm:text-4xl font-black mt-1">All Courses & Curriculum</h1>
+        </div>
+        <div class="flex flex-wrap gap-2 bg-panel p-1.5 rounded-xl border border-white/10">
+          ${levels.map(lvl => `
+            <button onclick="activeLevelFilter='${lvl}'; renderCurrentView();" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+              activeLevelFilter === lvl ? 'bg-gold text-obsidian' : 'text-slate-300 hover:bg-white/5'
+            }">${lvl}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        ${filtered.map(mod => {
+          const doneCount = mod.topics.filter((_, idx) => appState.completedTopics.includes(`${mod.id}-${idx}`)).length;
+          return `
+            <div class="glass-panel rounded-2xl p-6 border border-white/10">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/10">
+                <div>
+                  <div class="flex items-center gap-2.5 mb-1.5">
+                    <span class="px-2.5 py-0.5 rounded bg-gold/20 text-gold font-mono text-xs font-bold">MODULE ${mod.number}</span>
+                    <span class="px-2.5 py-0.5 rounded bg-cyanScope/15 text-cyanScope font-mono text-xs">${mod.level}</span>
+                    <span class="text-xs text-slate-400 font-mono">${doneCount}/${mod.topics.length} Completed</span>
+                  </div>
+                  <h2 class="text-xl sm:text-2xl font-extrabold">${mod.title}</h2>
+                  <p class="text-xs sm:text-sm text-slate-300 mt-1">${appState.lang === 'ta' ? mod.tamilOverview : mod.description}</p>
+                </div>
+                <button onclick="navigateTo('theory', { moduleId: '${mod.id}', topicIndex: 0 })" class="px-5 py-2.5 rounded-xl bg-gold text-obsidian font-bold text-xs shrink-0 hover:brightness-110 transition">
+                  Start Module →
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pt-5">
+                ${mod.topics.map((topic, idx) => {
+                  const key = `${mod.id}-${idx}`;
+                  const isDone = appState.completedTopics.includes(key);
+                  return `
+                    <button onclick="navigateTo('theory', { moduleId: '${mod.id}', topicIndex: ${idx} })" class="p-3.5 rounded-xl bg-obsidian/80 hover:bg-panelLight border ${isDone ? 'border-emerald-500/40' : 'border-white/10 hover:border-gold/40'} text-left transition flex items-center gap-2.5 group">
+                      <span class="w-6 h-6 rounded-lg text-[11px] font-mono flex items-center justify-center shrink-0 ${isDone ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/5 text-slate-400 group-hover:text-gold'}">
+                        ${isDone ? '✓' : String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span class="text-xs font-semibold truncate text-slate-200 group-hover:text-white">${topic}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* THEORY VIEW */
+function renderTheoryView(container) {
+  const mod = CURRICULUM.find(m => m.id === appState.selectedModuleId) || CURRICULUM[0];
+  const idx = Math.min(appState.selectedTopicIndex, mod.topics.length - 1);
+  const topicName = mod.topics[idx];
+  const topicKey = `${mod.id}-${idx}`;
+  const content = getTopicContent(mod, topicName);
+  const isDone = appState.completedTopics.includes(topicKey);
+
+  container.innerHTML = `
+    <div class="max-w-[1550px] mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 animate-hero">
+      <aside class="lg:col-span-3 glass-panel rounded-2xl p-4 h-fit lg:sticky lg:top-20 space-y-4">
+        <div>
+          <label class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block mb-1.5">Select Course Module</label>
+          <select onchange="navigateTo('theory', { moduleId: this.value, topicIndex: 0 })" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-white">
+            ${CURRICULUM.map(m => `<option value="${m.id}" ${m.id === mod.id ? 'selected' : ''}>${m.number}. ${m.title}</option>`).join('')}
+          </select>
+        </div>
+        <div class="space-y-1 max-h-[55vh] overflow-y-auto pr-1">
+          ${mod.topics.map((tName, tIdx) => {
+            const k = `${mod.id}-${tIdx}`;
+            const done = appState.completedTopics.includes(k);
+            const active = tIdx === idx;
+            return `
+              <button onclick="navigateTo('theory', { moduleId: '${mod.id}', topicIndex: ${tIdx} })" class="w-full px-3 py-2 rounded-xl text-left text-xs flex items-center justify-between gap-2 transition ${
+                active ? 'bg-gold/20 text-gold border border-gold/40 font-bold' : 'hover:bg-white/5 text-slate-300'
+              }">
+                <span class="truncate">${tIdx + 1}. ${tName}</span>
+                <span class="text-[10px] font-mono ${done ? 'text-emerald-400' : 'text-slate-600'}">${done ? '✓' : '○'}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </aside>
+
+      <article class="lg:col-span-9 space-y-6">
+        <div class="glass-panel rounded-2xl p-6 sm:p-8 border border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2 text-xs font-mono">
+              <span class="px-2.5 py-1 rounded bg-gold/15 text-gold border border-gold/30">MODULE ${mod.number}</span>
+              <span class="text-slate-400">TOPIC ${idx + 1} OF ${mod.topics.length}</span>
+            </div>
+            <button onclick="markTopicComplete('${topicKey}')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition ${isDone ? 'bg-emerald-500/20 border border-emerald-400 text-emerald-300' : 'bg-gold text-obsidian'}">
+              ${isDone ? '✓ Completed' : 'Mark Lesson Complete'}
+            </button>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl font-black mb-3">${topicName}</h1>
+          <p class="text-sm sm:text-base text-slate-200 leading-relaxed">${content.definition}</p>
+
+          <div class="mt-4 p-4 rounded-xl bg-cyanScope/10 border border-cyanScope/25">
+            <div class="text-[11px] font-mono text-cyanScope uppercase tracking-wider mb-1">தமிழ் விளக்கம்</div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${content.tamilSummary}</p>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-6 border border-white/10 space-y-4">
+          <h3 class="text-lg font-extrabold text-gold">Step-by-Step Workflow</h3>
+          <ol class="space-y-2.5">
+            ${content.steps.map((st, sIdx) => `
+              <li class="flex items-start gap-3 text-xs sm:text-sm text-slate-200 bg-obsidian/70 p-3.5 rounded-xl border border-white/5">
+                <span class="w-6 h-6 rounded-full bg-gold/20 text-gold font-mono font-bold text-xs flex items-center justify-center shrink-0">${sIdx + 1}</span>
+                <span>${st}</span>
+              </li>
+            `).join('')}
+          </ol>
+          <div class="flex flex-wrap gap-2 pt-2">
+            ${content.shortcuts.map(([k, d]) => `<span class="kbd-badge">${k} — ${d}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-6 border border-gold/30">
+          <div class="text-xs font-mono text-gold uppercase mb-1">LESSON CHECKPOINT QUIZ</div>
+          <h3 class="text-base sm:text-lg font-bold mb-4">${content.quiz.q}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${content.quiz.options.map((opt, oIdx) => `
+              <button onclick="checkLessonQuiz('${topicKey}', ${oIdx}, ${content.quiz.answer}, \`${content.quiz.explain.replace(/`/g, "'")}\`)" class="p-3.5 rounded-xl bg-obsidian hover:bg-panelLight border border-white/15 text-left text-xs sm:text-sm text-slate-200 transition">
+                <span class="font-mono text-gold mr-2">${String.fromCharCode(65 + oIdx)}.</span> ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="lesson-quiz-feedback" class="hidden mt-4 p-3.5 rounded-xl text-xs sm:text-sm"></div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button onclick="stepTopic(-1)" class="px-5 py-2.5 rounded-xl glass-panel hover:border-white/30 text-xs font-bold">← Previous Topic</button>
+          <button onclick="stepTopic(1)" class="px-5 py-2.5 rounded-xl bg-gold text-obsidian font-extrabold text-xs">Next Topic →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+
+function markTopicComplete(key) {
+  if (!appState.completedTopics.includes(key)) {
+    appState.completedTopics.push(key);
+    saveState(); renderCurrentView();
+    showToast('Lesson completed!', 'green');
+  }
+}
+
+function checkLessonQuiz(key, chosen, correct, explain) {
+  const fb = document.getElementById('lesson-quiz-feedback');
+  if (!fb) return;
+  fb.classList.remove('hidden');
+  if (chosen === correct) {
+    fb.className = 'mt-4 p-3.5 rounded-xl text-xs sm:text-sm bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
+    fb.innerHTML = `<strong>✓ Correct!</strong> ${explain}`;
+    if (!appState.completedTopics.includes(key)) appState.completedTopics.push(key);
+    saveState();
+  } else {
+    fb.className = 'mt-4 p-3.5 rounded-xl text-xs sm:text-sm bg-rose-500/15 border border-rose-400/40 text-rose-200';
+    fb.innerHTML = `<strong>✕ Try again.</strong> ${explain}`;
+  }
+}
+
+function stepTopic(delta) {
+  const modIdx = CURRICULUM.findIndex(m => m.id === appState.selectedModuleId);
+  const mod = CURRICULUM[modIdx] || CURRICULUM[0];
+  let nextTopic = appState.selectedTopicIndex + delta;
+  if (nextTopic >= 0 && nextTopic < mod.topics.length) {
+    navigateTo('theory', { moduleId: mod.id, topicIndex: nextTopic });
+  } else if (delta > 0 && modIdx + 1 < CURRICULUM.length) {
+    navigateTo('theory', { moduleId: CURRICULUM[modIdx + 1].id, topicIndex: 0 });
+  } else if (delta < 0 && modIdx - 1 >= 0) {
+    const prevMod = CURRICULUM[modIdx - 1];
+    navigateTo('theory', { moduleId: prevMod.id, topicIndex: prevMod.topics.length - 1 });
+  }
+}
+
+/* PRACTICAL LABS VIEW */
+function renderPracticalView(container) {
+  const tabs = [
+    { id: 'color_lab', label: '🎨 Color Harmony Lab' },
+    { id: 'edit_lab', label: '✂️ Timeline Lab' },
+    { id: 'fusion_lab', label: '✨ Fusion VFX Lab' },
+    { id: 'audio_lab', label: '🎚️ Fairlight Audio Lab' }
+  ];
+
+  container.innerHTML = `
+    <div class="max-w-[1550px] mx-auto px-4 sm:px-8 py-8 space-y-6 animate-hero">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono text-cyanScope uppercase tracking-widest">HANDS-ON WORKBENCHES</span>
+          <h1 class="text-3xl font-black mt-1">Interactive Post-Production Labs</h1>
+        </div>
+        <div class="flex flex-wrap gap-2 bg-panel p-1.5 rounded-2xl border border-white/10">
+          ${tabs.map(t => `
+            <button onclick="activePracticalTab='${t.id}'; renderCurrentView();" class="px-4 py-2 rounded-xl text-xs font-bold transition ${
+              activePracticalTab === t.id ? 'bg-gradient-to-r from-gold to-amber-500 text-obsidian' : 'text-slate-300 hover:bg-white/5'
+            }">${t.label}</button>
+          `).join('')}
+        </div>
+      </div>
+      <div id="practical-lab-stage" class="glass-panel rounded-2xl p-6 border border-white/10"></div>
+    </div>
+  `;
+
+  const stage = document.getElementById('practical-lab-stage');
+  if (activePracticalTab === 'color_lab') {
+    stage.innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+        <div class="space-y-3">
+          <div class="text-xs font-mono text-gold">COMPLEMENTARY HARMONY GENERATOR</div>
+          <input type="range" id="lab-hue" min="0" max="359" value="30" class="resolve-slider" />
+          <div class="grid grid-cols-2 gap-4 pt-2" id="lab-swatches"></div>
+        </div>
+        <canvas id="lab-sample" width="420" height="260" class="w-full rounded-xl border border-white/10"></canvas>
+      </div>
+    `;
+    renderPhotographicScene(document.getElementById('lab-sample'), 'indian_wedding');
+    const hueEl = document.getElementById('lab-hue');
+    const drawSwatches = () => {
+      const h = parseInt(hueEl.value, 10);
+      const comp = (h + 180) % 360;
+      document.getElementById('lab-swatches').innerHTML = `
+        <div class="p-3 rounded-xl bg-obsidian border border-white/10">
+          <div class="h-16 rounded-lg mb-2" style="background:hsl(${h},80%,52%)"></div>
+          <div class="text-xs font-mono text-gold">Primary: ${h}°</div>
+        </div>
+        <div class="p-3 rounded-xl bg-obsidian border border-white/10">
+          <div class="h-16 rounded-lg mb-2" style="background:hsl(${comp},80%,52%)"></div>
+          <div class="text-xs font-mono text-cyanScope">Complementary: ${comp}°</div>
+        </div>
+      `;
+    };
+    hueEl.addEventListener('input', drawSwatches);
+    drawSwatches();
+  } else {
+    stage.innerHTML = `
+      <div class="text-center py-8 space-y-3">
+        <div class="text-lg font-extrabold text-gold">${tabs.find(x => x.id === activePracticalTab)?.label}</div>
+        <p class="text-xs text-slate-400 max-w-lg mx-auto">Launch Resolve Live Studio for full multi-node color grading, power windows, and live waveform/vectorscope inspection.</p>
+        <button onclick="navigateTo('livelab')" class="px-5 py-2.5 rounded-xl bg-cyanScope text-obsidian font-extrabold text-xs">Open Resolve Live Studio →</button>
+      </div>
+    `;
+  }
+}
+
+/* RESOLVE LIVE STUDIO VIEW */
+const CINEMATIC_PRESETS = {
+  'Natural Color': { exposure: 0, contrast: 0, saturation: 0, temperature: 0, liftR: 0, liftG: 0, liftB: 0, gainR: 0, gainG: 0, gainB: 0, vignette: 0, filmFade: 0 },
+  'Hollywood Cinematic': { exposure: 4, contrast: 18, saturation: 6, temperature: 5, liftR: -6, liftG: 2, liftB: 10, gainR: 10, gainG: 3, gainB: -8, vignette: 24, filmFade: 8 },
+  'Teal and Orange': { exposure: 2, contrast: 20, saturation: 14, temperature: 8, liftR: -12, liftG: 4, liftB: 14, gainR: 14, gainG: 4, gainB: -12, vignette: 20, filmFade: 4 },
+  'Warm Wedding': { exposure: 8, contrast: 8, saturation: 10, temperature: 14, liftR: 2, liftG: 1, liftB: -2, gainR: 8, gainG: 5, gainB: -4, vignette: 12, filmFade: 6 },
+  'Kodak Inspired Film': { exposure: 3, contrast: 22, saturation: 8, temperature: 6, liftR: -4, liftG: 3, liftB: 6, gainR: 9, gainG: 4, gainB: -7, vignette: 18, filmFade: 14 },
+  'Black and White': { exposure: 4, contrast: 32, saturation: -100, temperature: 0, liftR: 0, liftG: 0, liftB: 0, gainR: 0, gainG: 0, gainB: 0, vignette: 25, filmFade: 6 }
+};
+
+let studioState = {
+  activeAssetId: 'indian_wedding',
+  customImageObj: null,
+  compareMode: 'wipe',
+  wipePercent: 50,
+  activeScope: 'waveform',
+  params: { ...CINEMATIC_PRESETS['Hollywood Cinematic'] }
+};
+
+function renderLiveLabView(container) {
+  const p = studioState.params;
+  container.innerHTML = `
+    <div class="max-w-[1650px] mx-auto px-3 sm:px-6 py-5 space-y-4 animate-hero">
+      <div class="glass-panel rounded-xl px-4 py-2.5 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded bg-cyanScope/20 text-cyanScope font-mono font-bold">RESOLVE LIVE STUDIO</span>
+          <span class="text-slate-400 hidden sm:inline">Real-Time Grading & Video Scopes</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-3 py-1 rounded-lg bg-cyanScope/20 text-cyanScope border border-cyanScope/40 font-bold cursor-pointer">
+            + Upload Image
+            <input type="file" id="live-img-input" accept="image/*" class="hidden" />
+          </label>
+          <button onclick="studioState.params={...CINEMATIC_PRESETS['Natural Color']}; renderLiveLabView(document.getElementById('app-viewport'));" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/15 font-semibold">Reset</button>
+          <button onclick="exportLiveGrade()" class="px-3 py-1 rounded-lg bg-gold text-obsidian font-extrabold">⬇ Export PNG</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-3 glass-panel rounded-xl p-4 border border-white/10 space-y-4">
+          <div class="text-[11px] font-mono font-bold text-gold uppercase">Practice Footage</div>
+          <div class="grid grid-cols-2 gap-2">
+            ${PRACTICE_ASSETS.map(a => `
+              <button onclick="studioState.customImageObj=null; studioState.activeAssetId='${a.id}'; renderLiveLabView(document.getElementById('app-viewport'));" class="p-2 rounded-xl border text-left text-[11px] transition ${
+                !studioState.customImageObj && studioState.activeAssetId === a.id ? 'bg-gold/15 border-gold text-white' : 'bg-obsidian/80 border-white/10 text-slate-300'
+              }">
+                <div class="font-semibold truncate">${a.name}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="pt-3 border-t border-white/10 space-y-2">
+            <div class="text-[11px] font-mono font-bold text-cyanScope uppercase">Look Presets</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${Object.keys(CINEMATIC_PRESETS).map(name => `
+                <button onclick="studioState.params={...CINEMATIC_PRESETS['${name}']}; renderLiveLabView(document.getElementById('app-viewport'));" class="px-2.5 py-1.5 rounded-lg bg-obsidian hover:bg-panelLight border border-white/10 text-left text-[11px]">
+                  ${name}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-3">
+          <div class="glass-panel rounded-xl p-3 border border-white/10">
+            <div id="live-viewer-box" class="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-black border border-white/10 select-none cursor-ew-resize">
+              <canvas id="live-main-canvas" width="640" height="400" class="w-full h-full object-contain block"></canvas>
+              <div id="live-wipe-line" class="absolute top-0 bottom-0 w-0.5 bg-gold pointer-events-none" style="left:${studioState.wipePercent}%"></div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-xl p-3 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-cyanScope font-bold">VIDEO SCOPE</span>
+              <div class="flex gap-1">
+                ${['waveform', 'parade', 'vectorscope'].map(sc => `
+                  <button onclick="studioState.activeScope='${sc}'; processLiveFrame();" class="px-2 py-0.5 rounded uppercase ${studioState.activeScope === sc ? 'bg-cyanScope text-obsidian font-bold' : 'bg-obsidian text-slate-400'}">${sc}</button>
+                `).join('')}
+              </div>
+            </div>
+            <canvas id="live-scope-canvas" width="520" height="130" class="w-full h-[130px] rounded-lg bg-[#04060A] border border-white/10"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 glass-panel rounded-xl p-4 border border-white/10 space-y-3 text-xs">
+          <div class="text-[11px] font-mono font-bold text-gold uppercase">Primary & Tonal Controls</div>
+          ${[
+            ['exposure', 'Exposure', -40, 40],
+            ['contrast', 'Contrast', -40, 50],
+            ['saturation', 'Saturation', -100, 80],
+            ['temperature', 'Temperature', -40, 40],
+            ['filmFade', 'Film Fade', 0, 35],
+            ['vignette', 'Vignette', 0, 55]
+          ].map(([k, lbl, min, max]) => `
+            <div>
+              <div class="flex justify-between font-mono text-[11px] mb-1"><span>${lbl}</span><span id="live-lbl-${k}" class="text-gold">${p[k] || 0}</span></div>
+              <input type="range" data-k="${k}" min="${min}" max="${max}" value="${p[k] || 0}" class="resolve-slider live-slider" />
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('.live-slider').forEach(sl => {
+    sl.addEventListener('input', () => {
+      const k = sl.dataset.k;
+      studioState.params[k] = parseFloat(sl.value);
+      document.getElementById(`live-lbl-${k}`).textContent = sl.value;
+      processLiveFrame();
+    });
+  });
+
+  const vBox = document.getElementById('live-viewer-box');
+  if (vBox) {
+    let drag = false;
+    const upd = (cx) => {
+      const r = vBox.getBoundingClientRect();
+      studioState.wipePercent = Math.max(3, Math.min(97, ((cx - r.left) / r.width) * 100));
+      document.getElementById('live-wipe-line').style.left = `${studioState.wipePercent}%`;
+      processLiveFrame();
+    };
+    vBox.addEventListener('mousedown', (e) => { drag = true; upd(e.clientX); });
+    window.addEventListener('mouseup', () => { drag = false; });
+    window.addEventListener('mousemove', (e) => { if (drag) upd(e.clientX); });
+  }
+
+  const fileIn = document.getElementById('live-img-input');
+  if (fileIn) {
+    fileIn.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => { studioState.customImageObj = img; processLiveFrame(); };
+      img.src = URL.createObjectURL(f);
+    });
+  }
+
+  processLiveFrame();
+}
+
+function processLiveFrame() {
+  const c = document.getElementById('live-main-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+
+  const src = document.createElement('canvas');
+  src.width = w; src.height = h;
+  const sCtx = src.getContext('2d');
+  if (studioState.customImageObj) sCtx.drawImage(studioState.customImageObj, 0, 0, w, h);
+  else renderPhotographicScene(src, studioState.activeAssetId);
+
+  const orig = sCtx.getImageData(0, 0, w, h);
+  const out = new ImageData(new Uint8ClampedArray(orig.data), w, h);
+  const d = out.data;
+  const p = studioState.params;
+
+  const expM = Math.pow(2, (p.exposure || 0) / 25);
+  const cF = (259 * ((p.contrast || 0) * 2 + 255)) / (255 * (259 - (p.contrast || 0) * 2));
+  const satM = 1 + (p.saturation || 0) / 100;
+  const temp = (p.temperature || 0) * 0.85;
+  const fade = (p.filmFade || 0) * 1.1;
+  const vig = (p.vignette || 0) / 100;
+
+  for (let y = 0; y < h; y++) {
+    const ny = (y / h) * 2 - 1;
+    for (let x = 0; x < w; x++) {
+      const nx = (x / w) * 2 - 1;
+      const i = (y * w + x) * 4;
+      let r = d[i] * expM + temp;
+      let g = d[i + 1] * expM;
+      let b = d[i + 2] * expM - temp;
+
+      r = cF * (r - 128) + 128;
+      g = cF * (g - 128) + 128;
+      b = cF * (b - 128) + 128;
+
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      r = luma + (r - luma) * satM;
+      g = luma + (g - luma) * satM;
+      b = luma + (b - luma) * satM;
+
+      if (fade > 0) {
+        r = fade + (r / 255) * (255 - fade);
+        g = fade + (g / 255) * (255 - fade);
+        b = fade + (b / 255) * (255 - fade);
+      }
+      if (vig > 0) {
+        const vf = Math.max(0.25, 1 - (nx * nx + ny * ny) * vig * 0.6);
+        r *= vf; g *= vf; b *= vf;
+      }
+      d[i] = r; d[i + 1] = g; d[i + 2] = b;
+    }
+  }
+
+  ctx.putImageData(out, 0, 0);
+  ctx.putImageData(orig, 0, 0, 0, 0, Math.floor((studioState.wipePercent / 100) * w), h);
+
+  const sc = document.getElementById('live-scope-canvas');
+  if (sc) {
+    const sctx = sc.getContext('2d');
+    sctx.fillStyle = '#04060A'; sctx.fillRect(0, 0, sc.width, sc.height);
+    sctx.fillStyle = 'rgba(0, 212, 255, 0.25)';
+    for (let x = 0; x < w; x += 3) {
+      const sx = Math.floor((x / w) * sc.width);
+      for (let y = 0; y < h; y += 4) {
+        const idx = (y * w + x) * 4;
+        const lv = (0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2]) / 255;
+        sctx.fillRect(sx, sc.height - Math.floor(lv * (sc.height - 8)) - 4, 1.5, 1.5);
+      }
+    }
+  }
+}
+
+function exportLiveGrade() {
+  const c = document.getElementById('live-main-canvas');
+  if (!c) return;
+  const a = document.createElement('a');
+  a.download = `Resolve_Grade_${Date.now()}.png`;
+  a.href = c.toDataURL('image/png');
+  a.click();
+  showToast('Exported Graded PNG!', 'green');
+}
+
+/* PROJECTS VIEW */
+function renderProjectsView(container) {
+  const projects = [
+    { id: 'p1', title: 'LOG-to-Rec.709 Wedding Grade', assetId: 'flat_log', desc: 'Bring flat LOG wedding portrait into rich balanced Rec.709 color.' },
+    { id: 'p2', title: 'Underexposed Night Recovery', assetId: 'underexposed', desc: 'Recover shadow exposure cleanly without losing contrast.' },
+    { id: 'p3', title: 'Overexposed Highlight Roll-Off', assetId: 'overexposed', desc: 'Pull back bright highlights and apply filmic tone.' }
+  ];
+  container.innerHTML = `
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-8 py-10 space-y-6 animate-hero">
+      <h1 class="text-3xl font-black">Guided Practice Projects</h1>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        ${projects.map(pr => `
+          <div class="glass-panel rounded-2xl p-6 border border-white/10 flex flex-col justify-between space-y-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-gold">${pr.title}</h2>
+              <p class="text-xs text-slate-300 mt-2">${pr.desc}</p>
+            </div>
+            <button onclick="studioState.customImageObj=null; studioState.activeAssetId='${pr.assetId}'; navigateTo('livelab');" class="w-full py-2.5 rounded-xl bg-cyanScope text-obsidian font-extrabold text-xs">
+              Open in Live Studio →
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* EXAM VIEW */
+const EXAM_BANK = Array.from({ length: 50 }, (_, idx) => {
+  const mod = CURRICULUM[idx % CURRICULUM.length];
+  return {
+    q: `Q${idx + 1}. In ${mod.title}, which practice best supports professional DaVinci Resolve delivery?`,
+    opts: [
+      'Non-destructive workflow with scope verification',
+      'Ignoring exposure and color balance',
+      'Exporting without checking frame rates',
+      'Disabling audio monitoring'
+    ],
+    ans: 0,
+    exp: `Monitoring scopes and working non-destructively ensures clean ${mod.title} results.`
+  };
+});
+
+let examAnswers = new Array(50).fill(null);
+let examSubmitted = false;
+
+function renderExamView(container) {
+  container.innerHTML = `
+    <div class="max-w-[1100px] mx-auto px-4 sm:px-8 py-10 space-y-6 animate-hero">
+      <div class="glass-panel rounded-2xl p-6 border border-gold/30 flex items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-black">50-Question Certification Exam</h1>
+          <p class="text-xs text-slate-400 mt-1">Pass mark: 80% (40/50)</p>
+        </div>
+        <button onclick="submitFinalExam()" class="px-5 py-2.5 rounded-xl bg-gold text-obsidian font-extrabold text-xs">Submit Exam</button>
+      </div>
+
+      ${examSubmitted && appState.examResult ? `
+        <div class="glass-panel rounded-2xl p-6 border-2 ${appState.examResult.passed ? 'border-emerald-400' : 'border-rose-400'} flex items-center justify-between gap-4">
+          <div>
+            <div class="text-xl font-black">Score: ${appState.examResult.score}/50 (${appState.examResult.percentage}%)</div>
+            <div class="text-xs text-slate-300">${appState.examResult.passed ? 'Passed! Certificate unlocked.' : '80% required to unlock certificate.'}</div>
+          </div>
+          ${appState.examResult.passed ? `<button onclick="navigateTo('certificate')" class="px-5 py-2.5 rounded-xl bg-gold text-obsidian font-extrabold text-xs">View Certificate →</button>` : ''}
+        </div>
+      ` : ''}
+
+      <div class="space-y-3">
+        ${EXAM_BANK.map((item, qIdx) => `
+          <div class="glass-panel rounded-xl p-4 border border-white/10 space-y-2.5">
+            <div class="text-sm font-bold">${item.q}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${item.opts.map((o, oIdx) => `
+                <button onclick="examAnswers[${qIdx}]=${oIdx}; renderCurrentView();" class="p-2.5 rounded-lg border text-left text-xs ${
+                  examAnswers[qIdx] === oIdx ? 'bg-gold/20 border-gold text-gold font-bold' : 'bg-obsidian border-white/10 text-slate-300'
+                }">${String.fromCharCode(65 + oIdx)}. ${o}</button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function submitFinalExam() {
+  let score = 0;
+  EXAM_BANK.forEach((it, idx) => { if (examAnswers[idx] === it.ans) score++; });
+  const pct = Math.round((score / EXAM_BANK.length) * 100);
+  examSubmitted = true;
+  appState.examResult = {
+    score, total: EXAM_BANK.length, percentage: pct, passed: pct >= 80,
+    date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+    certId: `DRA-2026-${Math.floor(1000 + Math.random() * 9000)}`
+  };
+  saveState(); renderCurrentView(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* CERTIFICATE VIEW */
+function renderCertificateView(container) {
+  const unlocked = Boolean(appState.examResult && appState.examResult.passed);
+  const name = appState.student ? appState.student.name : 'Student Filmmaker';
+  const score = appState.examResult ? `${appState.examResult.percentage}%` : 'Pending';
+  const certId = appState.examResult ? appState.examResult.certId : 'DRA-PREVIEW-0000';
+
+  container.innerHTML = `
+    <div class="max-w-[1200px] mx-auto px-4 sm:px-8 py-10 space-y-6 animate-hero">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-3xl font-black">Certificate of Completion</h1>
+        <div class="flex gap-2">
+          <button ${!unlocked ? 'disabled' : ''} onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-gold text-obsidian font-extrabold text-xs disabled:opacity-40">Print / Save PDF</button>
+          ${!unlocked ? `<button onclick="activateDemoProStudent()" class="px-4 py-2.5 rounded-xl bg-cyanScope/20 border border-cyanScope/40 text-cyanScope font-bold text-xs">Unlock Demo</button>` : ''}
+        </div>
+      </div>
+
+      <div id="certificate-printable" class="w-full aspect-[1.414/1] bg-[#07090E] rounded-2xl border-4 border-gold/80 p-8 sm:p-12 flex flex-col justify-between text-center">
+        <div class="text-xs font-mono tracking-[0.35em] text-gold uppercase">DAVINCI RESOLVE ACADEMY</div>
+        <div class="space-y-3 my-auto">
+          <div class="text-3xl sm:text-5xl font-serif font-bold text-white">CERTIFICATE OF COMPLETION</div>
+          <div class="text-xs text-slate-400 uppercase tracking-[0.25em]">Presented to</div>
+          <div class="text-3xl sm:text-5xl font-serif italic font-bold text-gold">${name}</div>
+          <div class="text-sm sm:text-lg font-bold text-white">Professional Video Editing and Cinematic Color Grading</div>
+        </div>
+        <div class="flex justify-around text-xs font-mono text-slate-300 border-t border-gold/30 pt-4">
+          <span>SCORE: ${score}</span>
+          <span>ID: ${certId}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* DASHBOARD VIEW */
+function renderDashboardView(container) {
+  const total = getTotalTopicCount();
+  const done = appState.completedTopics.length;
+  const pct = getCompletionPercentage();
+
+  container.innerHTML = `
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-8 py-10 space-y-6 animate-hero">
+      <div class="glass-panel rounded-2xl p-6 border border-white/10 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-black">${appState.student ? appState.student.name : 'Guest Filmmaker'}</h1>
+          <p class="text-xs text-slate-400">${appState.student ? appState.student.email : 'Click Login to set your student name.'}</p>
+        </div>
+        <button onclick="openAuthModal()" class="px-4 py-2.5 rounded-xl bg-gold text-obsidian font-extrabold text-xs">${appState.student ? 'Edit Profile' : 'Student Login'}</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="glass-panel rounded-2xl p-5 border border-white/10">
+          <div class="text-xs font-mono text-slate-400">COMPLETION</div>
+          <div class="text-3xl font-black text-gold font-mono mt-1">${pct}%</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-5 border border-white/10">
+          <div class="text-xs font-mono text-slate-400">LESSONS DONE</div>
+          <div class="text-3xl font-black text-cyanScope font-mono mt-1">${done}/${total}</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-5 border border-white/10">
+          <div class="text-xs font-mono text-slate-400">EXAM SCORE</div>
+          <div class="text-3xl font-black text-emerald-400 font-mono mt-1">${appState.examResult ? appState.examResult.percentage + '%' : '—'}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCurrentView() {
+  const viewport = document.getElementById('app-viewport');
+  if (!viewport) return;
+  switch (appState.currentView) {
+    case 'home': renderHomeView(viewport); break;
+    case 'courses': renderCoursesView(viewport); break;
+    case 'theory': renderTheoryView(viewport); break;
+    case 'practical': renderPracticalView(viewport); break;
+    case 'livelab': renderLiveLabView(viewport); break;
+    case 'projects': renderProjectsView(viewport); break;
+    case 'exam': renderExamView(viewport); break;
+    case 'certificate': renderCertificateView(viewport); break;
+    case 'dashboard': renderDashboardView(viewport); break;
+    default: renderHomeView(viewport);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderNav();
+  renderCurrentView();
+});
+</script>
+</body>
+</html>
